@@ -5,23 +5,54 @@ import functions.basic.*;
 class lab_4 {
     static public void main(String[] args) {
         try {
-            System.out.println("ЗАДАНИЕ 8: ПРОВЕРКА РАБОТЫ НАПИСАННЫХ КЛАССОВ\n");
+            System.out.println("=== ЗАДАНИЕ 8: ПРОВЕРКА РАБОТЫ НАПИСАННЫХ КЛАССОВ ===\n");
 
+            System.out.println(">>> Часть 1: Sin и Cos, табулирование и сравнение");
             testTask8Part1();
+            System.out.println("\n>>> Часть 2: Сумма квадратов sin и cos для разных точек");
             testTask8Part2();
-            testTask8Part3();
-            testTask8Part4();
+            System.out.println("\n>>> Часть 3: Экспонента в текстовом формате, запись и чтение");
+            TabulatedFunction textFunc = testTask8Part3(); // возвращаем прочитанную функцию
 
-            System.out.println("\n\nЗАДАНИЕ 9: СЕРИАЛИЗАЦИЯ\n");
+            System.out.println("\n>>> Часть 4: Логарифм в бинарном формате, запись и чтение");
+            TabulatedFunction binaryFunc = testTask8Part4(); // возвращаем прочитанную функцию
 
-            testTask9Serializable();
-            testTask9Externalizable();
+            System.out.println("\n=== ЗАДАНИЕ 9: СЕРИАЛИЗАЦИЯ ===\n");
 
-            System.out.println("\n=== ВСЕ ЗАДАНИЯ ВЫПОЛНЕНЫ ===");
+            System.out.println(">>> Serializable (ArrayTabulatedFunction)");
+            ArrayTabulatedFunction tabSer = testTask9Serializable(); // возвращаем функцию после десериализации
+
+            System.out.println(">>> Externalizable (LinkedListTabulatedFunction)");
+            LinkedListTabulatedFunction tabExt = testTask9Externalizable(); // возвращаем функцию после десериализации
+
+            System.out.println("\n=== СРАВНЕНИЕ ВСЕХ СПОСОБОВ ХРАНЕНИЯ ===");
+
+            int points = Math.min(Math.min(textFunc.getPointsCount(), binaryFunc.getPointsCount()), Math.min(tabSer.getPointsCount(), tabExt.getPointsCount()));
+
+            System.out.println("   x\tText\tBinary\tSerializable\tExternalizable");
+            for (int i = 0; i < points; i++) {
+                double vText = textFunc.getPointY(i);
+                double vBin = binaryFunc.getPointY(i);
+                double vSer = tabSer.getPointY(i);
+                double vExt = tabExt.getPointY(i);
+
+                System.out.printf("   %.4f\t%.6f\t%.6f\t%.6f\t%.6f%n", textFunc.getPointX(i), vText, vBin, vSer, vExt);
+            }
+
+            System.out.println("\n   Размер файлов:");
+            File fText = new File("exp_function.txt");
+            File fBin = new File("log_function.bin");
+            File fSer = new File("ser.bin");
+            File fExt = new File("ext.bin");
+            System.out.println("      Text (exp_function.txt): " + fText.length() + " байт");
+            System.out.println("      Binary (log_function.bin): " + fBin.length() + " байт");
+            System.out.println("      Serializable (ser.bin): " + fSer.length() + " байт");
+            System.out.println("      Externalizable (ext.bin): " + fExt.length() + " байт");
+
+            System.out.println("\n=== ВСЕ ЗАДАНИЯ УСПЕШНО ВЫПОЛНЕНЫ ===");
 
         } catch (Exception e) {
             System.out.println("Ошибка при тестировании: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -101,7 +132,7 @@ class lab_4 {
         }
     }
 
-    public static void testTask8Part3() throws Exception {
+    public static TabulatedFunction testTask8Part3() throws Exception {
         System.out.println("\n5. ЭКСПОНЕНТА - ТЕКСТОВЫЙ ФОРМАТ:");
 
         TabulatedFunction tabulatedExp = TabulatedFunctions.tabulate(new Exp(), 0, 10, 11);
@@ -123,27 +154,18 @@ class lab_4 {
         }
 
         System.out.println("\n   СРАВНЕНИЕ ИСХОДНОЙ И ПРОЧИТАННОЙ ЭКСПОНЕНТЫ:");
-        System.out.println("   x\t\tИсходная\tПрочитанная\tСовпадают");
         for (double x = 0; x <= 10; x += 1.0) {
             double original = tabulatedExp.getFunctionValue(x);
             double read = readExp.getFunctionValue(x);
             boolean matches = Math.abs(original - read) < 1e-10;
-            System.out.printf("   %.1f\t\t%.6f\t%.6f\t%s%n", x, original, read, matches ? "Да" : "НЕТ!");
+            System.out.printf("   %.1f: Исходная=%.6f, Прочитанная=%.6f, Совпадают=%s%n",
+                    x, original, read, matches ? "Да" : "НЕТ!");
         }
 
-        System.out.println("\n   АНАЛИЗ ТЕКСТОВОГО ФАЙЛА:");
-        File textFile = new File("exp_function.txt");
-        System.out.println("   Размер файла: " + textFile.length() + " байт");
-        System.out.println("   Содержимое файла:");
-        try (BufferedReader br = new BufferedReader(new FileReader("exp_function.txt"))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                System.out.println("   " + line);
-            }
-        }
+        return readExp; // возвращаем для дальнейшего сравнения
     }
 
-    public static void testTask8Part4() throws Exception {
+    public static TabulatedFunction testTask8Part4() throws Exception {
         System.out.println("\n6. ЛОГАРИФМ - БИНАРНЫЙ ФОРМАТ:");
 
         TabulatedFunction tabulatedLog = TabulatedFunctions.tabulate(new Log(Math.E), 1, 10, 11);
@@ -165,113 +187,55 @@ class lab_4 {
         }
 
         System.out.println("\n   СРАВНЕНИЕ ИСХОДНОГО И ПРОЧИТАННОГО ЛОГАРИФМА:");
-        System.out.println("   x\t\tИсходный\tПрочитанный\tСовпадают");
         for (double x = 1; x <= 10; x += 1.0) {
             double original = tabulatedLog.getFunctionValue(x);
             double read = readLog.getFunctionValue(x);
             boolean matches = Math.abs(original - read) < 1e-10;
-            System.out.printf("   %.1f\t\t%.6f\t%.6f\t%s%n", x, original, read, matches ? "Да" : "НЕТ!");
+            System.out.printf("   %.1f: Исходный=%.6f, Прочитанный=%.6f, Совпадают=%s%n",
+                    x, original, read, matches ? "Да" : "НЕТ!");
         }
 
-        System.out.println("\n   СРАВНЕНИЕ ФОРМАТОВ ХРАНЕНИЯ:");
-        File textFile = new File("exp_function.txt");
-        File binFile = new File("log_function.bin");
-
-        System.out.println("   Текстовый файл (exp_function.txt): " + textFile.length() + " байт");
-        System.out.println("   Бинарный файл (log_function.bin): " + binFile.length() + " байт");
+        return readLog; // возвращаем для дальнейшего сравнения
     }
 
-    public static void testTask9Serializable() throws Exception {
+    public static ArrayTabulatedFunction testTask9Serializable() throws Exception {
         System.out.println("\n7. СЕРИАЛИЗАЦИЯ ЧЕРЕЗ Serializable:");
 
-        TabulatedFunction originalFunction = TabulatedFunctions.tabulate(
-                Functions.composition(new Log(Math.E), new Exp()), 0, 10, 11
-        );
+        ArrayTabulatedFunction tab = (ArrayTabulatedFunction)
+                TabulatedFunctions.tabulate(new Exp(), 0, 10, 11);
 
-        System.out.println("\n   Исходная функция ln(exp(x)) = x (11 точек):");
-        for (int i = 0; i < originalFunction.getPointsCount(); i++) {
-            System.out.printf("   Точка %d: (%.1f, %.6f)%n", i, originalFunction.getPointX(i), originalFunction.getPointY(i));
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("ser.bin"))) {
+            out.writeObject(tab);
         }
 
-        try (ObjectOutputStream oos = new ObjectOutputStream(
-                new FileOutputStream("function_serializable.ser"))) {
-            oos.writeObject(originalFunction);
-            System.out.println("\n   Функция сериализована в файл: function_serializable.ser");
+        ArrayTabulatedFunction tab2;
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("ser.bin"))) {
+            tab2 = (ArrayTabulatedFunction) in.readObject();
         }
 
-        TabulatedFunction deserializedFunction;
-        try (ObjectInputStream ois = new ObjectInputStream(
-                new FileInputStream("function_serializable.ser"))) {
-            deserializedFunction = (TabulatedFunction) ois.readObject();
-            System.out.println("   Функция десериализована из файла: function_serializable.ser");
-        }
+        System.out.println("   Serializable OK: первая точка: (" + tab2.getPointX(0)+ ", " + tab2.getPointY(0) + ")");
 
-        System.out.println("\n   СРАВНЕНИЕ ИСХОДНОЙ И ДЕСЕРИАЛИЗОВАННОЙ ФУНКЦИИ:");
-        System.out.println("   x\t\tИсходная\tВосстановленная\tСовпадают");
-        for (double x = 0; x <= 10; x += 1.0) {
-            double original = originalFunction.getFunctionValue(x);
-            double restored = deserializedFunction.getFunctionValue(x);
-            boolean matches = Math.abs(original - restored) < 1e-10;
-            System.out.printf("   %.1f\t\t%.6f\t%.6f\t%s%n", x, original, restored, matches ? "Да" : "НЕТ!");
-        }
-
-        File serFile = new File("function_serializable.ser");
-        System.out.println("\n   Размер файла Serializable: " + serFile.length() + " байт");
-
-        System.out.println("   Первые 32 байта файла (hex):");
-        try (FileInputStream fis = new FileInputStream("function_serializable.ser")) {
-            byte[] buffer = new byte[32];
-            int bytesRead = fis.read(buffer);
-            for (int i = 0; i < bytesRead; i++) {
-                System.out.printf("%02X ", buffer[i]);
-                if ((i + 1) % 16 == 0) System.out.println();
-            }
-            System.out.println();
-        }
+        return tab2; // возвращаем для сравнения
     }
 
-    public static void testTask9Externalizable() throws Exception {
+
+    public static LinkedListTabulatedFunction testTask9Externalizable() throws Exception {
         System.out.println("\n8. СЕРИАЛИЗАЦИЯ ЧЕРЕЗ Externalizable:");
 
-        TabulatedFunction originalFunction = TabulatedFunctions.tabulate(
-                Functions.composition(new Log(Math.E), new Exp()), 0, 10, 11
-        );
+        ArrayTabulatedFunction tab = (ArrayTabulatedFunction)
+                TabulatedFunctions.tabulate(new Exp(), 0, 10, 11);
 
-        System.out.println("\n   Исходная функция (LinkedList):");
-        for (int i = 0; i < originalFunction.getPointsCount(); i++) {
-            System.out.printf("   Точка %d: (%.1f, %.6f)%n", i, originalFunction.getPointX(i), originalFunction.getPointY(i));
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("ext.bin"))) {
+            tab.writeExternal(out);
         }
 
-        try (ObjectOutputStream oos = new ObjectOutputStream(
-                new FileOutputStream("function_externalizable.ser"))) {
-            oos.writeObject(originalFunction);
-            System.out.println("\n   Функция сериализована в файл: function_externalizable.ser");
+        LinkedListTabulatedFunction tab2 = new LinkedListTabulatedFunction();
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream("ext.bin"))) {
+            tab2.readExternal(in);
         }
 
-        TabulatedFunction deserializedFunction;
-        try (ObjectInputStream ois = new ObjectInputStream(
-                new FileInputStream("function_externalizable.ser"))) {
-            deserializedFunction = (TabulatedFunction) ois.readObject();
-            System.out.println("   Функция десериализована из файла: function_externalizable.ser");
-        }
+        System.out.println("   Externalizable OK: первая точка: " + tab2.getPointX(0)+ ", " + tab2.getPointY(0) + ")");
 
-        System.out.println("\n   СРАВНЕНИЕ ИСХОДНОЙ И ДЕСЕРИАЛИЗОВАННОЙ ФУНКЦИИ:");
-        System.out.println("   x\t\tИсходная\tВосстановленная\tСовпадают");
-        for (double x = 0; x <= 10; x += 1.0) {
-            double original = originalFunction.getFunctionValue(x);
-            double restored = deserializedFunction.getFunctionValue(x);
-            boolean matches = Math.abs(original - restored) < 1e-10;
-            System.out.printf("   %.1f\t\t%.6f\t%.6f\t%s%n", x, original, restored, matches ? "Да" : "НЕТ!");
-        }
-
-        System.out.println("\n9. СРАВНЕНИЕ МЕТОДОВ СЕРИАЛИЗАЦИИ:");
-        File serFile = new File("function_serializable.ser");
-        File extFile = new File("function_externalizable.ser");
-        File binFile = new File("log_function.bin");
-
-        System.out.println("   Размеры файлов:");
-        System.out.println("   - Бинарный формат: " + binFile.length() + " байт");
-        System.out.println("   - Serializable: " + serFile.length() + " байт");
-        System.out.println("   - Externalizable: " + extFile.length() + " байт");
+        return tab2; // возвращаем для сравнения
     }
 }

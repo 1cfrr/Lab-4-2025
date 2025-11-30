@@ -1,7 +1,7 @@
 package functions;
-import java.io.Serializable;
+import java.io.*;
 
-public class FunctionPoint implements Serializable{
+public class FunctionPoint implements Serializable, Externalizable{
     private static final long serialVersionUID = 1L;
     private double x;
     private double y;
@@ -31,5 +31,17 @@ public class FunctionPoint implements Serializable{
 
     public FunctionPoint(){
         this(0,0);
+    }
+
+    @Override
+    public void writeExternal(ObjectOutput out) throws IOException {
+        out.writeDouble(x);
+        out.writeDouble(y);
+    }
+
+    @Override
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
+        x = in.readDouble();
+        y = in.readDouble();
     }
 }

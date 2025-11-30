@@ -1,13 +1,15 @@
 package functions;
+import java.io.*;
 
-public class LinkedListTabulatedFunction implements TabulatedFunction{
+public class LinkedListTabulatedFunction implements TabulatedFunction, Externalizable, Serializable{
+    private static final long serialVersionUID = 1L;
     public static final double EPSILON = 1e-10;
     private FunctionNode head;
     private int pointsCount;
     private FunctionNode lastNode;
     private int lastIndex;
 
-    private static class FunctionNode {
+    private static class FunctionNode implements Serializable {
         FunctionPoint point;
         FunctionNode previous;
         FunctionNode next;
@@ -99,6 +101,10 @@ public class LinkedListTabulatedFunction implements TabulatedFunction{
         pointsCount = 0;
         lastNode = head;
         lastIndex = -1;
+    }
+
+    public LinkedListTabulatedFunction() {
+        initializeList();
     }
 
     public LinkedListTabulatedFunction(FunctionPoint[] FPs){
@@ -281,5 +287,30 @@ public class LinkedListTabulatedFunction implements TabulatedFunction{
         }
         FunctionNode newNode = addNodeByIndex(insertIndex);
         newNode.point = new FunctionPoint(point);
+    }
+
+    @Override
+    public void writeExternal(ObjectOutput out) throws IOException {
+        out.writeInt(pointsCount);
+        FunctionNode current = head.next;
+        while (current != head) {
+            current.point.writeExternal(out); // Используем Externalizable FunctionPoint
+            current = current.next;
+        }
+    }
+
+    @Override
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
+        initializeList();
+        int count = in.readInt();
+        for (int i = 0; i < count; i++) {
+            FunctionPoint point = new FunctionPoint(); // Создаем пустой объект
+            point.readExternal(in);                   // И заполняем его данными
+            try {
+                addPoint(point);
+            } catch (InappropriateFunctionPointException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 }
