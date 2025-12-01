@@ -1,8 +1,7 @@
 package functions;
 import java.io.*;
 
-public class ArrayTabulatedFunction implements TabulatedFunction, Serializable, Externalizable{
-    private static final long serialVersionUID = 1L;
+public class ArrayTabulatedFunction implements TabulatedFunction, Serializable{
     public static final double EPSILON = 1e-10;
     private FunctionPoint[] points;
     private int pointsCount;
@@ -189,24 +188,6 @@ public class ArrayTabulatedFunction implements TabulatedFunction, Serializable, 
             else if(Math.abs(point.getX()-points[i].getX())<EPSILON||Math.abs(point.getX()-points[i-1].getX())<EPSILON){
                 throw new InappropriateFunctionPointException("В наборе точек функции есть точка, абсцисса которой совпадает с абсциссой добавляемой точки");
             }
-        }
-    }
-
-    @Override
-    public void writeExternal(ObjectOutput out) throws IOException {
-        out.writeInt(pointsCount);
-        for (int i = 0; i < pointsCount; i++) {
-            points[i].writeExternal(out);
-        }
-    }
-
-    @Override
-    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-        pointsCount = in.readInt();
-        points = new FunctionPoint[pointsCount];
-        for (int i = 0; i < pointsCount; i++) {
-            points[i] = new FunctionPoint();
-            points[i].readExternal(in);
         }
     }
 }

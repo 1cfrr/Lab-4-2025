@@ -1,8 +1,7 @@
 package functions;
 import java.io.*;
 
-public class FunctionPoint implements Serializable, Externalizable{
-    private static final long serialVersionUID = 1L;
+public class FunctionPoint implements Externalizable{
     private double x;
     private double y;
 

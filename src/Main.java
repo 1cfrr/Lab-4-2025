@@ -1,6 +1,7 @@
 import functions.*;
 import java.io.*;
 import functions.basic.*;
+import functions.meta.Composition;
 
 class lab_4 {
     static public void main(String[] args) {
@@ -29,14 +30,14 @@ class lab_4 {
 
             int points = Math.min(Math.min(textFunc.getPointsCount(), binaryFunc.getPointsCount()), Math.min(tabSer.getPointsCount(), tabExt.getPointsCount()));
 
-            System.out.println("   x\tText\tBinary\tSerializable\tExternalizable");
+            System.out.println("   x\t\t\tText\t\t\tBinary\t\t\tSerializable\t\t\tExternalizable");
             for (int i = 0; i < points; i++) {
                 double vText = textFunc.getPointY(i);
                 double vBin = binaryFunc.getPointY(i);
                 double vSer = tabSer.getPointY(i);
                 double vExt = tabExt.getPointY(i);
 
-                System.out.printf("   %.4f\t%.6f\t%.6f\t%.6f\t%.6f%n", textFunc.getPointX(i), vText, vBin, vSer, vExt);
+                System.out.printf("   %.1f\t\t%.6f\t\t\t%.6f\t\t%.6f\t\t\t\t%.6f%n", textFunc.getPointX(i), vText, vBin, vSer, vExt);
             }
 
             System.out.println("\n   Размер файлов:");
@@ -202,7 +203,7 @@ class lab_4 {
         System.out.println("\n7. СЕРИАЛИЗАЦИЯ ЧЕРЕЗ Serializable:");
 
         ArrayTabulatedFunction tab = (ArrayTabulatedFunction)
-                TabulatedFunctions.tabulate(new Exp(), 0, 10, 11);
+                TabulatedFunctions.tabulate(new Composition(new Log(Math.E), new Exp()), 0, 10, 11);
 
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("ser.bin"))) {
             out.writeObject(tab);
@@ -222,8 +223,11 @@ class lab_4 {
     public static LinkedListTabulatedFunction testTask9Externalizable() throws Exception {
         System.out.println("\n8. СЕРИАЛИЗАЦИЯ ЧЕРЕЗ Externalizable:");
 
-        ArrayTabulatedFunction tab = (ArrayTabulatedFunction)
-                TabulatedFunctions.tabulate(new Exp(), 0, 10, 11);
+        LinkedListTabulatedFunction tab = new LinkedListTabulatedFunction ( 0, 10, 11);
+
+        for (int i = 0; i < tab.getPointsCount(); i++){
+            tab.setPointY(i,new Composition(new Log(Math.E), new Exp()).getFunctionValue(tab.getPointX(i)));
+        }
 
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("ext.bin"))) {
             tab.writeExternal(out);

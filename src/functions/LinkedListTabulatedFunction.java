@@ -1,15 +1,14 @@
 package functions;
 import java.io.*;
 
-public class LinkedListTabulatedFunction implements TabulatedFunction, Externalizable, Serializable{
-    private static final long serialVersionUID = 1L;
+public class LinkedListTabulatedFunction implements TabulatedFunction, Externalizable{
     public static final double EPSILON = 1e-10;
     private FunctionNode head;
     private int pointsCount;
     private FunctionNode lastNode;
     private int lastIndex;
 
-    private static class FunctionNode implements Serializable {
+    private static class FunctionNode {
         FunctionPoint point;
         FunctionNode previous;
         FunctionNode next;
